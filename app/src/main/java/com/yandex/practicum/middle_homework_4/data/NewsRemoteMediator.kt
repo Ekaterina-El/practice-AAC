@@ -13,11 +13,10 @@ import com.yandex.practicum.middle_homework_4.ui.contract.NewsService
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-
 @OptIn(ExperimentalPagingApi::class)
 class NewsRemoteMediator(
     private val newsService: NewsService,
-    private val newsDatabase: NewsDatabase,
+    private val newsDatabase: NewsDatabase
 ) : RemoteMediator<Int, News>() {
 
     override suspend fun initialize(): InitializeAction {

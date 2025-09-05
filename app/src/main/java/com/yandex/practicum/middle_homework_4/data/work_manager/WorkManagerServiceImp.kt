@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit
 class WorkManagerServiceImp(
     private val context: Context,
     private val settingsRepository: SettingsRepository,
-    private val scope: CoroutineScope = CoroutineScope(Job() + Dispatchers.IO)
+    scope: CoroutineScope = CoroutineScope(Job() + Dispatchers.IO)
 ) : WorkManagerService {
     private var period:Long = DEFAULT_REFRESH_PERIOD
     private var delayed: Long = FIST_LAUNCH_DELAY
@@ -38,18 +38,16 @@ class WorkManagerServiceImp(
         }
     }
 
-    private fun createConstraints(): Constraints {
-        // Реализуйте метод, возвращающий Constraints
-        // В условиях укажите необходимость наличия интернет соединения.
-    }
+    private fun createConstraints() = Constraints.Builder()
+        .setRequiredNetworkType(NetworkType.CONNECTED)
+        .build()
 
-    private fun createRequest(repeat: Long, delayed: Long): PeriodicWorkRequest {
-        val networkConstraints = createConstraints()
-        // Допишите реализацию метода и верните WorkRequest на периодическую задачу для RefreshWorker
-        // Интервал запуска задачи (в минутах)  = repeat.
-        // Отсрочка запуска задачи в (секундах) = delayed.
-        // Не забудьте в билдере указать constraints.
-    }
+    private fun createRequest(repeat: Long, delayed: Long) = PeriodicWorkRequestBuilder<RefreshWorker>(
+        repeatInterval = repeat,
+        repeatIntervalTimeUnit = TimeUnit.MINUTES
+    ).setInitialDelay(delayed, TimeUnit.SECONDS)
+        .setConstraints(createConstraints())
+        .build()
 
     override fun launchRefreshWork() {
         val request: PeriodicWorkRequest =
